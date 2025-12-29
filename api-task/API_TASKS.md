@@ -262,3 +262,4 @@ http://127.0.0.1:8000/storage/tasks/nome-do-arquivo.jpg
 4. Imagens devem ter no máximo 2MB cada
 5. Formatos de imagem aceitos: jpeg, png, jpg, gif
 
+

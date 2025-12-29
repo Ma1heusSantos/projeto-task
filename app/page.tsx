@@ -34,7 +34,11 @@ const Page = () => {
 
         // Salvar o token no localStorage
         if (response.data.authorization?.token) {
-          localStorage.setItem("token", response.data.authorization.token);
+          const token = response.data.authorization.token;
+          localStorage.setItem("token", token);
+          console.log("💾 Token salvo:", token.substring(0, 20) + "...");
+        } else {
+          console.error("❌ Token não encontrado na resposta:", response.data);
         }
 
         router.push("./dashboard");
