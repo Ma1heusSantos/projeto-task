@@ -182,7 +182,9 @@ class TaskController extends Controller
             ], 422);
         }
 
-        $task = Task::where('user_id', auth()->id())->find($id);
+        $task = Task::where('user_id', auth()->id())
+            ->where('id', $id)
+            ->first();
 
         if (!$task) {
             return response()->json([
@@ -191,7 +193,10 @@ class TaskController extends Controller
             ], 404);
         }
 
-        $task->update(['status' => $request->status]);
+        $task->update([
+            'status' => $request->status
+        ]);
+
         $task->load(['user:id,name,email', 'images']);
 
         return response()->json([
@@ -200,6 +205,7 @@ class TaskController extends Controller
             'data' => $task
         ]);
     }
+
 
     /**
      * Deletar uma tarefa

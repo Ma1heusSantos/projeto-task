@@ -1,18 +1,82 @@
+import axios from "axios";
 import { useState } from "react";
+import { useAuth } from "../contexts/AuthContext";
 
 type Props = {
   onClose: () => void;
 };
 
 export const ModalTask = ({ onClose }: Props) => {
+  const { token } = useAuth();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [start_date, setStart_date] = useState("");
   const [end_date, setEnd_date] = useState("");
   const [status, setStatus] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      if (!token) {
+        setError("Token não encontrado. Por favor, faça login novamente.");
+        setLoading(false);
+        return;
+      }
+
+      const response = await axios.post(
+        "http://127.0.0.1:8000/api/tasks",
+        {
+          title: title,
+          description: description,
+          start_date: start_date,
+          end_date: end_date,
+          status: status,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      console.log("Resposta da API:", response.data);
+
+      // Limpar o formulário e fechar o modal
+      setTitle("");
+      setDescription("");
+      setStart_date("");
+      setEnd_date("");
+      setStatus("");
+      onClose();
+
+      // Recarregar a página para atualizar a lista de tarefas
+      window.location.reload();
+    } catch (err) {
+      console.error("Erro na requisição:", err);
+
+      if (axios.isAxiosError(err)) {
+        if (err.response?.status === 401) {
+          setError(
+            "Token expirado ou inválido. Por favor, faça login novamente."
+          );
+        } else if (err.response?.data?.message) {
+          setError(err.response.data.message);
+        } else {
+          setError("Erro ao criar tarefa. Tente novamente.");
+        }
+      } else {
+        setError("Erro ao criar tarefa. Tente novamente.");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -29,6 +93,12 @@ export const ModalTask = ({ onClose }: Props) => {
           </button>
 
           <h2 className="text-xl font-semibold mb-4">Criar nova tarefa</h2>
+
+          {error && (
+            <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+              {error}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Título */}
@@ -120,9 +190,10 @@ export const ModalTask = ({ onClose }: Props) => {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                disabled={loading}
+                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Salvar
+                {loading ? "Salvando..." : "Salvar"}
               </button>
             </div>
           </form>

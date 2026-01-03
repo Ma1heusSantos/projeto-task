@@ -129,3 +129,4 @@ curl -X GET http://localhost:8000/api/users \
   -H "Authorization: Bearer SEU_TOKEN_AQUI"
 ```
 
+

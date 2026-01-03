@@ -1,13 +1,22 @@
 "use client";
 import { Input } from "./components/Input";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
+import { useAuth } from "./contexts/AuthContext";
 
 const Page = () => {
   const router = useRouter();
+  const { setToken, isAuthenticated, token } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  // Redireciona para dashboard se já estiver autenticado
+  useEffect(() => {
+    if (isAuthenticated && token) {
+      router.push("/dashboard");
+    }
+  }, [isAuthenticated, token, router]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -32,16 +41,15 @@ const Page = () => {
       .then(function (response) {
         console.log("✅ Login realizado com sucesso!", response.data);
 
-        // Salvar o token no localStorage
         if (response.data.authorization?.token) {
           const token = response.data.authorization.token;
-          localStorage.setItem("token", token);
-          console.log("💾 Token salvo:", token.substring(0, 20) + "...");
+          setToken(token);
+          console.log("Token salvo:", token.substring(0, 20) + "...");
+          router.push("./dashboard");
         } else {
           console.error("❌ Token não encontrado na resposta:", response.data);
+          alert("Erro: Token não encontrado na resposta da API");
         }
-
-        router.push("./dashboard");
       })
       .catch(function (error) {
         console.error("❌ Erro completo:", error);

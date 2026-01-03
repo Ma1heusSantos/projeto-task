@@ -185,3 +185,6 @@ axios.patch(`http://127.0.0.1:8000/api/tasks/${taskId}/status`,
 4. **Validação**: A API valida todos os campos e retorna erros 422 se inválidos
 5. **Usuário**: Cada usuário só vê/edita suas próprias tarefas
 
+
+
+

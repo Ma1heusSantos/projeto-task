@@ -183,3 +183,4 @@ O token expira em 60 minutos por padrão (configurável no `.env` com `JWT_TTL`)
 
 Esta API está preparada para receber novas funcionalidades no futuro. A estrutura está organizada para facilitar a adição de novos recursos.
 
+
